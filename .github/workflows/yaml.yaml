@@ -1,0 +1,47 @@
+---
+name: Validate YAML
+
+on:
+  workflow_call:
+    inputs:
+      file:
+        description: YAML file to validate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-yaml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate YAML
+        shell: bash
+        env:
+          YAML_FILE: ${{ inputs.file }}
+        run: |
+          FILE=$(realpath -e -- "$YAML_FILE")
+          WORKSPACE=$(realpath -- "$GITHUB_WORKSPACE")
+
+          if [[ ! -f "$FILE" || "$FILE" != "$WORKSPACE/"* ]]; then
+            echo "Invalid YAML file" >&2
+            exit 1
+          fi
+
+          if grep -aEq '#[[:space:]]*yamllint[[:space:]]+disable' "$FILE"; then
+            echo "Lint suppression directives are not allowed" >&2
+            exit 1
+          fi
+
+          yamllint --strict --format parsable \
+            -d '{rules: {key-duplicates: {forbid-duplicated-merge-keys: true}}}' \
+            -- "${FILE#"$WORKSPACE"/}"
+...
