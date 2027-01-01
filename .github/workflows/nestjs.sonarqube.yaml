@@ -36,7 +36,7 @@ jobs:
           npm install -g @nestjs/cli
 
       - name: Setup Java for SonarQube
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '17'
