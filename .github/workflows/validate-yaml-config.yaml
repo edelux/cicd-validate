@@ -20,7 +20,7 @@ jobs:
   validate-yaml-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate YAML config file
         uses: GrantBirki/json-yaml-validate@v3
         with:
