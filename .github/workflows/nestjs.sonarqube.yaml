@@ -55,7 +55,7 @@ jobs:
         run: npm run build
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v9
         with:
           args: >
             -Dsonar.projectKey=${{ github.event.repository.name }}
