@@ -1,0 +1,60 @@
+---
+name: Validate Schema
+
+on:
+  workflow_call:
+    inputs:
+      file:
+        description: Configuration file to validate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Ensure check-jsonschema is installed
+        shell: bash
+        run: |
+          if ! command -v check-jsonschema >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends python3-check-jsonschema
+          fi
+          command -v check-jsonschema
+
+      - name: Checkout application
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: application
+          persist-credentials: false
+
+      - name: Checkout schemas
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: validation
+          sparse-checkout: schemas
+          persist-credentials: false
+
+      - name: Validate configuration schema
+        shell: bash
+        env:
+          CONFIG_FILE: ${{ inputs.file }}
+        run: |
+          root=$(realpath -e -- application)
+          file=$(realpath -e -- "$root/$CONFIG_FILE")
+
+          if [[ ! -f "$file" || "$file" != "$root/"* ]]; then
+            echo "Invalid configuration file" >&2
+            exit 1
+          fi
+
+          check-jsonschema \
+            --schemafile validation/schemas/v1/config.schema.json \
+            "$file"

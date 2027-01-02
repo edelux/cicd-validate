@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Docker build and delivery v1",
+  "type": "object",
+  "required": ["version"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+      "not": {"pattern": "^(latest$|candidate-)|[\\r\\n]"}
+    },
+    "latest": {"type": "boolean", "default": false},
+    "registry": {"const": "docker.io", "default": "docker.io"},
+    "path": {
+      "type": "string", "maxLength": 255, "default": ".",
+      "pattern": "^(\\.|[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*)$"
+    },
+    "file": {
+      "type": "string", "default": "Dockerfile",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,254}$"
+    },
+    "platforms": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "default": ["linux/amd64"],
+      "items": {"enum": ["linux/amd64", "linux/arm64", "linux/riscv64", "linux/ppc64le", "linux/s390x"]}
+    },
+    "labels": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "source": {"type": "boolean", "default": true},
+        "created": {"type": "boolean", "default": true},
+        "version": {"type": "boolean", "default": true},
+        "revision": {"type": "boolean", "default": true},
+        "vendor": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "authors": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "licenses": {"$ref": "#/$defs/text"}
+      }
+    },
+    "sbom": {"type": "boolean", "default": false},
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["mode"],
+      "properties": {"mode": {"enum": ["min", "max"], "default": "min"}}
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string", "minLength": 1, "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    }
+  }
+}
